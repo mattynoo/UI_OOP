@@ -1,33 +1,46 @@
+
+import java.awt.Color;
 import java.time.LocalDate;
 import javax.swing.JButton;
 import javax.swing.JOptionPane;
+
 public class SelectDate extends javax.swing.JFrame {
 
-private int currentYear = 2026;
-private int currentMonth = 12;
-private LocalDate selectedDate = null;
-    
+    private int currentYear = 2026;
+    private int currentMonth = 12;
+    private LocalDate selectedDate = null;
+    private JButton selectedButton = null;
+
     public SelectDate() {
         initComponents();
-        
-       
+
     }
-    
+
     private void selectDate(java.awt.event.ActionEvent evt) {
 
-    JButton button = (JButton) evt.getSource();
+        JButton button = (JButton) evt.getSource();
 
-    if (button.getText().trim().isEmpty()) {
-        return;
+        if (button.getText().trim().isEmpty()) {
+            return;
+        }
+        
+        if (selectedButton != null){
+            selectedButton.setBackground(Color.WHITE);
+            selectedButton.setForeground(Color.BLACK);
+        }
+        
+        button.setBackground(Color.DARK_GRAY);
+        button.setForeground(Color.black);
+        
+        selectedButton = button;
+
+        int day = Integer.parseInt(button.getText());
+
+        selectedDate = LocalDate.of(currentYear, currentMonth, day);
+
+        JOptionPane.showMessageDialog(this,
+                "Selected Date: " + selectedDate);
     }
-
-    int day = Integer.parseInt(button.getText());
-
-    selectedDate = LocalDate.of(currentYear, currentMonth, day);
-
-    JOptionPane.showMessageDialog(this,
-            "Selected Date: " + selectedDate);
-}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -746,11 +759,11 @@ private LocalDate selectedDate = null;
     }//GEN-LAST:event_btn6ActionPerformed
 
     private void btn13ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn13ActionPerformed
-      selectDate(evt);
+        selectDate(evt);
     }//GEN-LAST:event_btn13ActionPerformed
 
     private void btn20ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn20ActionPerformed
-      selectDate(evt);
+        selectDate(evt);
     }//GEN-LAST:event_btn20ActionPerformed
 
     private void btn27ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn27ActionPerformed
@@ -770,7 +783,7 @@ private LocalDate selectedDate = null;
     }//GEN-LAST:event_btn1ActionPerformed
 
     private void btn3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn3ActionPerformed
-       selectDate(evt);
+        selectDate(evt);
     }//GEN-LAST:event_btn3ActionPerformed
 
     private void btn4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn4ActionPerformed
@@ -778,7 +791,7 @@ private LocalDate selectedDate = null;
     }//GEN-LAST:event_btn4ActionPerformed
 
     private void btn12ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn12ActionPerformed
-       selectDate(evt);
+        selectDate(evt);
     }//GEN-LAST:event_btn12ActionPerformed
 
     private void btn19ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn19ActionPerformed
@@ -838,7 +851,7 @@ private LocalDate selectedDate = null;
     }//GEN-LAST:event_btn18ActionPerformed
 
     private void btn21ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn21ActionPerformed
-       selectDate(evt);
+        selectDate(evt);
     }//GEN-LAST:event_btn21ActionPerformed
 
     private void btn22ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn22ActionPerformed
@@ -870,7 +883,7 @@ private LocalDate selectedDate = null;
     }//GEN-LAST:event_btn30ActionPerformed
 
     private void btn31ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn31ActionPerformed
-       selectDate(evt);
+        selectDate(evt);
     }//GEN-LAST:event_btn31ActionPerformed
 
     private void jButton45ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton45ActionPerformed
@@ -878,24 +891,21 @@ private LocalDate selectedDate = null;
     }//GEN-LAST:event_jButton45ActionPerformed
 
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
-       Requestform back = new Requestform();
-      
-         back.setVisible(true);
-            this.dispose();
+        Requestform back = new Requestform();
+
+        back.setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btnBackActionPerformed
 
     private void btnNextActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNextActionPerformed
-       if (selectedDate == null) {
-    JOptionPane.showMessageDialog(this,
-            "Please select a date first!");
-    return;
-       }
+        if (selectedDate == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select a date first!");
+            return;
+        }
 
-    
-
-
-JOptionPane.showMessageDialog(this,
-        "Your selected date is: " + selectedDate);
+        JOptionPane.showMessageDialog(this,
+                "Your selected date is: " + selectedDate);
     }//GEN-LAST:event_btnNextActionPerformed
 
     /**
