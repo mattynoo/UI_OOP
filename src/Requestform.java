@@ -164,6 +164,7 @@ public class Requestform extends JFrame {
         btnBack.addActionListener(e -> dispose());
 
         btnNext.addActionListener(e -> validateCertificates());
+
     }
 
     public Requestform() {
@@ -285,6 +286,10 @@ public class Requestform extends JFrame {
                 this,
                 "Certificate information completed!"
         );
+
+        SelectDate next = new SelectDate();
+        next.setVisible(true);
+        this.dispose();
     }
 
     // BUTTON STYLE
