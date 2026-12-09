@@ -1,4 +1,4 @@
-package timeslots;
+package online_appointment;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;

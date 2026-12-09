@@ -1,97 +1,117 @@
-package timeslots;
+package online_appointment;
 
 import java.time.LocalDate;
-
 
 /**
  *
  * @author Matt Laurence Santos
  */
 public class TimeSlot extends javax.swing.JFrame {
-  private LocalDate selectedDate;
+
+    private AppointmentData data;
+    private LocalDate selectedDate;
     private String selectedTime = "";
     private javax.swing.JButton selectedTimeButton;
+    private String confirmedTime = null;
 
-    // <-- Put scheduleManager, slotRows, and SlotRowView right here
+    public TimeSlot() { //Constructor
+        this(LocalDate.now(), new AppointmentData());
+    }
+
     private ScheduleManager scheduleManager;
-    private final java.util.List<SlotRowView> slotRows = new java.util.ArrayList<>();
+    //ArrayList
+    private final java.util.List<SlotRow> slotRows = new java.util.ArrayList<>();
 
-    private static class SlotRowView {
-        final javax.swing.JButton button;
-        final javax.swing.JLabel label;
+    private interface SlotRow {
 
-        SlotRowView(javax.swing.JButton button, javax.swing.JLabel label) {
+        String getTime();
+
+        void update(String text, boolean enabled);
+    }
+
+    private static class TimeSlotRow implements SlotRow {
+
+        private final javax.swing.JButton button;
+        private final javax.swing.JLabel label;
+
+        TimeSlotRow(javax.swing.JButton button, javax.swing.JLabel label) {
             this.button = button;
             this.label = label;
         }
+
+        @Override
+        public String getTime() {
+            return button.getText().trim();
+        }
+
+        @Override
+        public void update(String text, boolean enabled) {
+            label.setText(text);
+            button.setEnabled(enabled);
+        }
     }
 
-    public TimeSlot() {
-        initComponents();
+    public TimeSlot(LocalDate date) {
+        this(date, new AppointmentData());
+
     }
 
-    public TimeSlot(java.time.LocalDate date) {
+    public TimeSlot(LocalDate date, AppointmentData data) {
         initComponents();
         this.selectedDate = date;
+        this.data = data;
         initSchedule(date);
+
     }
 
-    // <-- Put initSchedule(...), refreshView(), and handleSlotClick(...) here as separate methods
     private void initSchedule(java.time.LocalDate date) {
         scheduleManager = new ScheduleManager(date);
         slotRows.clear();
 
-        // Replace lbl7AM..lbl3PM with your actual "Available Slot" JLabel variable names:
-        slotRows.add(new SlotRowView(jButton2, jLabel3)); // 7:00 AM
-        slotRows.add(new SlotRowView(jButton1, jLabel4)); // 8:00 AM
-        slotRows.add(new SlotRowView(jButton3, jLabel5)); // 9:00 AM
-        slotRows.add(new SlotRowView(jButton7, jLabel6)); // 10:00 AM
-        slotRows.add(new SlotRowView(jButton5, jLabel9)); // 11:00 AM
-        slotRows.add(new SlotRowView(jButton6, jLabel7)); // 12:00 PM
-        slotRows.add(new SlotRowView(jButton8, jLabel10)); // 1:00 PM
-        slotRows.add(new SlotRowView(jButton9, jLabel11)); // 2:00 PM
-        // Add your 3:00 PM row here as well: slotRows.add(new SlotRowView(btn3PM, lbl3PM));
+        // MGA FUNCTION IT BUTTONS IF SIIN SANDA NAKA ASSIGN
+        slotRows.add(new TimeSlotRow(jButton2, jLabel3)); // 7:00 AM
+        slotRows.add(new TimeSlotRow(jButton1, jLabel4)); // 8:00 AM
+        slotRows.add(new TimeSlotRow(jButton3, jLabel5)); // 9:00 AM
+        slotRows.add(new TimeSlotRow(jButton7, jLabel6)); // 10:00 AM
+        slotRows.add(new TimeSlotRow(jButton5, jLabel9)); // 11:00 AM
+        slotRows.add(new TimeSlotRow(jButton6, jLabel7)); // 12:00 PM
+        slotRows.add(new TimeSlotRow(jButton8, jLabel10)); // 1:00 PM
+        slotRows.add(new TimeSlotRow(jButton9, jLabel11)); // 2:00 PM
 
         refreshView();
+
     }
 
-    private void refreshView() {
+    private void refreshView() { //Method
         if (scheduleManager == null) {
             return;
         }
-        // Replace jLabel2 if your blue date header label has a different variable name:
+
         jLabel2.setText(scheduleManager.getFormattedActiveDate());
 
-        for (SlotRowView row : slotRows) {
-            SlotEntry entry = scheduleManager.findSlot(row.button.getText());
+        for (SlotRow row : slotRows) {
+            SlotEntry entry = scheduleManager.findSlot(row.getTime());
             if (entry != null) {
-                row.label.setText(entry.formatAvailability());
-                row.button.setEnabled(entry.hasSlots());
+                row.update(entry.formatAvailability(), entry.hasSlots());
             }
         }
     }
 
     private void handleSlotClick(javax.swing.JButton clickedButton) {
-     if (scheduleManager == null) {
-        initSchedule(selectedDate != null ? selectedDate : java.time.LocalDate.now());
-    }
+        if (scheduleManager == null) {
+            initSchedule(selectedDate != null ? selectedDate : java.time.LocalDate.now());
+        }
 
-    String timeText = clickedButton.getText().trim();
-    if (!scheduleManager.selectAndDecrement(timeText)) {
-        javax.swing.JOptionPane.showMessageDialog(this, "No slots left for " + timeText + ".");
-        refreshView();
-        return;
-    }
+        String timeText = clickedButton.getText().trim();
 
-    selectedTime = timeText;
-    if (selectedTimeButton != null) {
-        selectedTimeButton.setBackground(new java.awt.Color(143, 104, 197));
-    }
-    selectedTimeButton = clickedButton;
-    selectedTimeButton.setBackground(new java.awt.Color(100, 149, 237));
+        selectedTime = timeText;
+        if (selectedTimeButton != null) {
+            selectedTimeButton.setBackground(new java.awt.Color(255, 255, 255));
+        }
+        selectedTimeButton = clickedButton;
+        selectedTimeButton.setBackground(new java.awt.Color(145, 184, 197));
 
-    refreshView();
-}
+    }
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -131,7 +151,7 @@ public class TimeSlot extends javax.swing.JFrame {
         jButton11 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Time Slot");
+        setTitle("Online Appointment System");
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -147,7 +167,7 @@ public class TimeSlot extends javax.swing.JFrame {
         jPanel2.setBackground(new java.awt.Color(194, 209, 220));
         jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 102)));
 
-        jButton2.setBackground(new java.awt.Color(145, 184, 197));
+        jButton2.setBackground(new java.awt.Color(255, 255, 255));
         jButton2.setFont(new java.awt.Font("Bell MT", 0, 18)); // NOI18N
         jButton2.setForeground(new java.awt.Color(0, 0, 0));
         jButton2.setText("7:00 AM");
@@ -185,7 +205,7 @@ public class TimeSlot extends javax.swing.JFrame {
         jPanel3.setBackground(new java.awt.Color(194, 209, 220));
         jPanel3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 102)));
 
-        jButton1.setBackground(new java.awt.Color(145, 184, 197));
+        jButton1.setBackground(new java.awt.Color(255, 255, 255));
         jButton1.setFont(new java.awt.Font("Bell MT", 0, 18)); // NOI18N
         jButton1.setForeground(new java.awt.Color(0, 0, 0));
         jButton1.setText("8:00 AM");
@@ -223,7 +243,7 @@ public class TimeSlot extends javax.swing.JFrame {
         jPanel5.setBackground(new java.awt.Color(194, 209, 220));
         jPanel5.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 102)));
 
-        jButton4.setBackground(new java.awt.Color(145, 184, 197));
+        jButton4.setBackground(new java.awt.Color(255, 255, 255));
         jButton4.setFont(new java.awt.Font("Bell MT", 0, 18)); // NOI18N
         jButton4.setForeground(new java.awt.Color(0, 0, 0));
         jButton4.setText("9:00 AM");
@@ -261,7 +281,7 @@ public class TimeSlot extends javax.swing.JFrame {
         jPanel4.setBackground(new java.awt.Color(194, 209, 220));
         jPanel4.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 102)));
 
-        jButton3.setBackground(new java.awt.Color(145, 184, 197));
+        jButton3.setBackground(new java.awt.Color(255, 255, 255));
         jButton3.setFont(new java.awt.Font("Bell MT", 0, 18)); // NOI18N
         jButton3.setForeground(new java.awt.Color(0, 0, 0));
         jButton3.setText("10:00 AM");
@@ -299,7 +319,7 @@ public class TimeSlot extends javax.swing.JFrame {
         jPanel6.setBackground(new java.awt.Color(194, 209, 220));
         jPanel6.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 102)));
 
-        jButton5.setBackground(new java.awt.Color(145, 184, 197));
+        jButton5.setBackground(new java.awt.Color(255, 255, 255));
         jButton5.setFont(new java.awt.Font("Bell MT", 0, 18)); // NOI18N
         jButton5.setForeground(new java.awt.Color(0, 0, 0));
         jButton5.setText("12:00 PM");
@@ -337,7 +357,7 @@ public class TimeSlot extends javax.swing.JFrame {
         jPanel7.setBackground(new java.awt.Color(194, 209, 220));
         jPanel7.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 102)));
 
-        jButton6.setBackground(new java.awt.Color(145, 184, 197));
+        jButton6.setBackground(new java.awt.Color(255, 255, 255));
         jButton6.setFont(new java.awt.Font("Bell MT", 0, 18)); // NOI18N
         jButton6.setForeground(new java.awt.Color(0, 0, 0));
         jButton6.setText("1:00 PM");
@@ -375,7 +395,7 @@ public class TimeSlot extends javax.swing.JFrame {
         jPanel8.setBackground(new java.awt.Color(194, 209, 220));
         jPanel8.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 102)));
 
-        jButton7.setBackground(new java.awt.Color(145, 184, 197));
+        jButton7.setBackground(new java.awt.Color(255, 255, 255));
         jButton7.setFont(new java.awt.Font("Bell MT", 0, 18)); // NOI18N
         jButton7.setForeground(new java.awt.Color(0, 0, 0));
         jButton7.setText("11:00 AM");
@@ -413,7 +433,7 @@ public class TimeSlot extends javax.swing.JFrame {
         jPanel9.setBackground(new java.awt.Color(194, 209, 220));
         jPanel9.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 102)));
 
-        jButton8.setBackground(new java.awt.Color(145, 184, 197));
+        jButton8.setBackground(new java.awt.Color(255, 255, 255));
         jButton8.setFont(new java.awt.Font("Bell MT", 0, 18)); // NOI18N
         jButton8.setForeground(new java.awt.Color(0, 0, 0));
         jButton8.setText("2:00 PM");
@@ -451,7 +471,7 @@ public class TimeSlot extends javax.swing.JFrame {
         jPanel10.setBackground(new java.awt.Color(194, 209, 220));
         jPanel10.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 102, 102)));
 
-        jButton9.setBackground(new java.awt.Color(145, 184, 197));
+        jButton9.setBackground(new java.awt.Color(255, 255, 255));
         jButton9.setFont(new java.awt.Font("Bell MT", 0, 18)); // NOI18N
         jButton9.setForeground(new java.awt.Color(0, 0, 0));
         jButton9.setText("3:00 PM");
@@ -584,75 +604,124 @@ public class TimeSlot extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    
+
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-    handleSlotClick(jButton1);       //8:00AM
+        handleSlotClick(jButton1);       //8:00AM
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
-    handleSlotClick(jButton4);        // 9:00 AM
+        handleSlotClick(jButton4);        // 9:00 AM
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-    handleSlotClick(jButton3);        // 10:00 AM
+        handleSlotClick(jButton3);        // 10:00 AM
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
-    handleSlotClick(jButton5);        // 12:00 PM
+        handleSlotClick(jButton5);        // 12:00 PM
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
-    handleSlotClick(jButton6); //1:00 PM
+        handleSlotClick(jButton6); //1:00 PM
     }//GEN-LAST:event_jButton6ActionPerformed
 
     private void jButton7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton7ActionPerformed
-    handleSlotClick(jButton7); //11:00 AM
+        handleSlotClick(jButton7); //11:00 AM
     }//GEN-LAST:event_jButton7ActionPerformed
 
     private void jButton8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton8ActionPerformed
-   handleSlotClick(jButton8); //2:00 PM
+        handleSlotClick(jButton8); //2:00 PM
     }//GEN-LAST:event_jButton8ActionPerformed
 
     private void jButton9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton9ActionPerformed
-    handleSlotClick(jButton9);    //3:00 PM   
+        handleSlotClick(jButton9);    //3:00 PM   
     }//GEN-LAST:event_jButton9ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-     handleSlotClick(jButton2); // 7:00AM
+        handleSlotClick(jButton2); // 7:00AM
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton11ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton11ActionPerformed
-        new SelectDate().setVisible(true); 
-        this.dispose();
+        new GoBackAction().run();
     }//GEN-LAST:event_jButton11ActionPerformed
 
     private void jButton10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton10ActionPerformed
-    
-    if (scheduleManager == null || scheduleManager.getSelectedSlot() == null) {
-        javax.swing.JOptionPane.showMessageDialog(this, "Please select a time slot first.");
-        return;
-}
 
-    javax.swing.JOptionPane.showMessageDialog(
-        this,
-        "Selected Date: " + scheduleManager.getActiveDate()
-            + "\nSelected Time: " + scheduleManager.getSelectedSlot().getTimeLabel()
-    );
+        new NextStepAction().run();
+    }
 
+    private abstract class FrameAction {
 
+        abstract void run();
 
-    
-    // Opens next frame (e.g., Requestform or PersonalInfo)
-//    new Requestform().setVisible(true); 
-//    this.dispose();
-    
+        protected void alert(String msg) {
+            javax.swing.JOptionPane.showMessageDialog(TimeSlot.this, msg);
+        }
+    }
+
+    private class GoBackAction extends FrameAction {
+
+        @Override
+        void run() {
+            new SelectDate().setVisible(true);
+            TimeSlot.this.dispose();
+        }
+    }
+
+    private class NextStepAction extends FrameAction {
+
+        private boolean slotDeducted = false;
+
+        @Override
+        void run() {
+            if (!slotDeducted) {
+                int choice = javax.swing.JOptionPane.showConfirmDialog(
+                        TimeSlot.this,
+                        "Confirm appointment time: " + selectedTime + "?",
+                        "Confirm Time Slot",
+                        javax.swing.JOptionPane.YES_NO_OPTION
+                );
+                if (choice != javax.swing.JOptionPane.YES_OPTION) {
+                    return;
+                }
+
+                if (!selectedTime.equals(confirmedTime)) {
+                    if (!scheduleManager.selectAndDecrement(selectedTime)) {
+                        alert("No slots left for " + selectedTime + ".");
+                        refreshView();
+                        return;
+                    }
+                    confirmedTime = selectedTime;
+                }
+                slotDeducted = true;
+                refreshView();
+
+            }
+
+            if (data == null) {
+                data = new AppointmentData();
+            }
+
+            if (selectedDate != null) {
+                data.date = selectedDate.toString();
+            }
+
+            data.time = selectedTime;
+
+            try (java.io.FileWriter writer = new java.io.FileWriter("Appointment.txt", true)) {
+                writer.write("Time: " + data.time + "\n\n");
+            } catch (java.io.IOException e) {
+                alert("Error saving selected time!");
+            }
+
+            new Details(data).setVisible(true);
+            TimeSlot.this.dispose();
+
+        }
     }//GEN-LAST:event_jButton10ActionPerformed
 
-    /**
-     * @param args the command line arguments
-     */
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
+
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
          * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
@@ -675,7 +744,6 @@ public class TimeSlot extends javax.swing.JFrame {
         }
         //</editor-fold>
 
-        /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
                 new TimeSlot().setVisible(true);

@@ -1,51 +1,59 @@
-package timeslots;
+package online_appointment;
 
 import java.awt.Color;
+import java.io.FileWriter;
 import java.time.LocalDate;
 import javax.swing.JButton;
 import javax.swing.JOptionPane;
 
 public class SelectDate extends javax.swing.JFrame {
 
+    private AppointmentData data;
+    private DatePool pool = new DatePool(new DateRule(LocalDate.of(2026, 12, 11)));
     private DateSelectionModel dateModel = new DateSelectionModel(2026, 12);
     private JButton selectedButton = null;
+    
     private Calendar calendarModel;
     private java.util.List<JButton> dayButtons = new java.util.ArrayList<>();
+    
 
     private static final String[] MONTHS = {
         "January", "February", "March", "April", "May", "June",
         "July", "August", "September", "October", "November", "December"
     };
 
-    public SelectDate() { // constructor
+   public SelectDate() {
+    this(new AppointmentData());
+}
 
-        initComponents();
-        calendarModel = new Calendar(dateModel.getYear(), dateModel.getMonth());
-        initDayButtons();
-        initMonthControls();
+public SelectDate(AppointmentData data) {
+    this.data = data;
 
-    }
+    initComponents();
+    calendarModel = new Calendar(dateModel.getYear(), dateModel.getMonth());
+    initDayButtons();
+    initMonthControls();
+}
 
     private void refreshMonthView() {
 
-        int startIdx = calendarModel.getStartDayIndexSunToSat();
-        int daysInMonth = calendarModel.getDaysInMonth();
+      pool.clear();
+    int start = calendarModel.getStartDayIndexSunToSat(), days = calendarModel.getDaysInMonth();
 
-        for (int i = 0; i < dayButtons.size(); i++) {
-            JButton btn = dayButtons.get(i);
-            int dayNum = i - startIdx + 1;
-            if (i < startIdx || dayNum > daysInMonth) {
-                btn.setText("");
-                btn.setEnabled(false);
-            } else {
-                btn.setText(String.valueOf(dayNum));
-                btn.setEnabled(true);
-            }
-        }
+    for (int i = 0; i < dayButtons.size(); i++) {
+        JButton b = dayButtons.get(i);
+        int d = i - start + 1;
+        if (i < start || d > days) { b.setText(""); b.setEnabled(false); continue; }
+
+        boolean ok = pool.addIfValid(LocalDate.of(dateModel.getYear(), dateModel.getMonth(), d));
+        b.setText("" + d);
+        b.setEnabled(ok);
+        b.setBackground(ok ? Color.WHITE : Color.LIGHT_GRAY);
+        b.setForeground(ok ? Color.BLACK : Color.GRAY);
     }
+    }
+    
 
-    // Uncomment and match your month header JLabel name if you have one:
-    // lblMonthYear.setText(calendarModel.getMonthYearLabel());
     private void syncCalendarWithModel() {
         calendarModel = new Calendar(dateModel.getYear(), dateModel.getMonth());
         int idx = dateModel.getMonth() - 1;
@@ -91,32 +99,25 @@ public class SelectDate extends javax.swing.JFrame {
         refreshMonthView();
 
     }
+    
+    private LocalDate selectedLocalDate;
 
     private void selectDate(java.awt.event.ActionEvent evt) {
+        JButton b = (JButton) evt.getSource();
+    if (!b.isEnabled() || b.getText().isEmpty()) return;
 
-        JButton button = (JButton) evt.getSource();
-
-        if (button.getText().trim().isEmpty()) {
-            return;
-
-
-        }
-
-       if (selectedButton != null) {
-        selectedButton.setBackground(Color.WHITE);
-        selectedButton.setForeground(Color.BLACK);
+    LocalDate pick = dateModel.selectDay(Integer.parseInt(b.getText()));
+    if (!pool.contains(pick)) {
+        JOptionPane.showMessageDialog(this, "Past date not allowed (from " + pool.getMinDate() + ")");
+        return;
     }
 
-    button.setBackground(Color.DARK_GRAY);
-    button.setForeground(Color.black);
-    selectedButton = button;
+    if (selectedButton != null) selectedButton.setBackground(Color.WHITE);
+    b.setBackground(Color.DARK_GRAY);
+    selectedButton = b;
+    selectedLocalDate = pick;
 
-
-    int day = Integer.parseInt(button.getText());
-    LocalDate chosen = dateModel.selectDay(day);
-    JOptionPane.showMessageDialog(this, "Selected Date: " + chosen);
 }
-
 
     private void initDayButtons() {
         dayButtons.clear();
@@ -191,6 +192,7 @@ public class SelectDate extends javax.swing.JFrame {
         btnBack = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("Online Appointment System");
 
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -851,7 +853,7 @@ public class SelectDate extends javax.swing.JFrame {
                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 65, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 61, Short.MAX_VALUE)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnNext)
                     .addComponent(btnBack))
@@ -1022,23 +1024,32 @@ public class SelectDate extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton45ActionPerformed
 
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
-        SelectDate back = new SelectDate();
+        SelectDate back = new SelectDate(this.data);
 
         back.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnBackActionPerformed
 
     private void btnNextActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNextActionPerformed
-        LocalDate chosen = dateModel.getSelectedDate();
-        if (chosen == null) {
-            JOptionPane.showMessageDialog(this, "Please select a date first!");
+        if (selectedLocalDate == null) {
+            JOptionPane.showMessageDialog(this, "Please select a date first.");
             return;
         }
 
-        TimeSlot timeSlotFrame = new TimeSlot(chosen);
-        timeSlotFrame.setVisible(true);
-        this.dispose();
+        if (data == null) {
+            data = new AppointmentData();
+        }
+        data.date = selectedLocalDate.toString();
+try (java.io.FileWriter writer = new FileWriter("Appointment.txt", true)) {
+            writer.write("Date: " + data.date + "\n");
+        } catch (java.io.IOException e) {
+            JOptionPane.showMessageDialog(this, "Error saving selected date!");
+        }
 
+        // 2. Then open TimeSlot
+        TimeSlot next = new TimeSlot(selectedLocalDate, data);
+        next.setVisible(true);
+        this.dispose();
 
     }//GEN-LAST:event_btnNextActionPerformed
 
